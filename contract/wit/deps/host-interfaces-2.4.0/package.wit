@@ -1,0 +1,22 @@
+// Host interface declarations for the T3N host capabilities used by this
+// contract, written from the official Terminal 3 documentation
+// (docs.terminal3.io). These declare the host-provided functions; the node
+// implements them.
+package host:interfaces@2.4.0;
+
+interface logging {
+  info: func(msg: string) -> result<_, string>;
+  debug: func(msg: string) -> result<_, string>;
+  error: func(msg: string) -> result<_, string>;
+}
+
+interface kv-store {
+  /// Write an entry. The map name is the full `z:<tid>:<tail>` name.
+  put: func(map: string, key: string, value: list<u8>) -> result<_, string>;
+
+  /// Read an entry. Returns none when the key does not exist.
+  get: func(map: string, key: string) -> result<option<list<u8>>, string>;
+
+  /// Delete an entry. Returns true when a row was deleted.
+  delete: func(map: string, key: string) -> result<bool, string>;
+}

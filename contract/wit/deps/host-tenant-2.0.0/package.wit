@@ -1,0 +1,24 @@
+// Host interface declarations for the T3N tenant context, written from the
+// official Terminal 3 documentation (docs.terminal3.io). These declare the
+// host-provided functions the contract imports; the node implements them.
+package host:tenant@2.0.0;
+
+interface tenant-context {
+  /// Raw bytes of the tenant DID this contract is registered under.
+  tenant-did: func() -> list<u8>;
+
+  /// DID of the user the current call acts for. On a delegated (agent) call
+  /// this is the customer who granted the agent; on a self call it is you.
+  /// None when the caller has no user identity.
+  calling-user-did: func() -> option<list<u8>>;
+
+  /// DID of the authenticated caller (the agent, on a delegated call).
+  authenticated-did: func() -> option<list<u8>>;
+
+  /// True when this call is delegated — an agent acting for a customer.
+  is-delegated: func() -> bool;
+
+  /// Cluster-agreed wall-clock time, seconds since the Unix epoch.
+  /// Every node gives the same answer, so date checks are deterministic.
+  cluster-timestamp-secs: func() -> u64;
+}
