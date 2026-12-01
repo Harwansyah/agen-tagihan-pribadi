@@ -51,18 +51,11 @@ tapi ini produk baru yang memang memakai T3, bukan tempelan.
   (`.env`, git-ignored).
 
 ## Yang belum / blocker
-1. **Klaim kunci API T3N** — butuh sign in di https://www.terminal3.io/claim-page
-   dengan email harwansyah (arayu107@gmail.com). Ini langkah orang (person-only):
-   kunci hanya ditampilkan sekali. Setelah kunci ada di `.env`, jalankan
-   `npx tsx quickstart.ts --register --fund-agent --store --grant --check --summary --log`
-   untuk uji live penuh di testnet.
-2. **Registrasi + submit DoraHacks** — via browser (akun manteljr2): daftar ke
-   hackathon, lalu submit (link repo + deskripsi + video demo).
-3. **Video demo** — direkam dari HP seperti Tagihan Kilat (lihat demo-script.md).
-4. **Adopsi (80% nilai!)** — grant ini dinilai dari pengguna nyata yang memakai
-   agen (DID unik + kredit). Tanpa pengguna, peluang top 2 kecil. Rencana:
-   publikasikan demo (Vercel), bagikan ke Facebook + LinkedIn, gabung ke
-   Developer TG @terminal3developer, tandai @terminal3io.
+1. ~~**Klaim kunci API T3N**~~ — **SELESAI 1 Des ~17:20 WIB**: kunci diklaim, dipakai transient (env var, tidak pernah ditulis ke file).
+2. **Live flow — SELESAI & HIJAU 1 Des ~17:40 WIB** (`npx tsx --env-file=.env quickstart.ts --store --grant --check --summary --log`, exit 0): org "Agen Tagihan Pribadi" (did:t3n:153355217a8bc4431a9f94e6ad1b97bb67c2c5e8), agen "Agen Tagihan" (did:t3n:9240961fec95b5bc90d1142431121a836c168362), kontrak tagihan-vault v0.1.1 **contract_id 1233** (v0.1.0 id 1232 gagal load), map z:<tid>:tagihan. Store INV-2026-0001 (Warung Bu Siti, Rp250.000) + INV-2026-0002 (Warung Pak Budi, Rp150.000) OK; grant check OK; **check sebagai agen: {any_overdue:false, customer_has_unpaid:true, total_outstanding_at_least:true, unpaid_count_at_least:true}** — semua benar, agen hanya dapat jawaban ya/tidak; **summary: 2 tagihan, total tunggakan Rp400.000, 0 jatuh tempo**. Perjalanan: v0.1.0 gagal `contract_invalid` karena file interface host tulisan tangan beda dari resmi (964 baris diff) — diperbaiki dengan file resmi platform + kunci kv-store jadi bytes (`.as_bytes()`), naik ke v0.1.1. Activity log tidak bisa dibaca (platform menolak caller dengan 2 organisasi — limit terdokumentasi, ditangani graceful). quickstart.ts juga diperbaiki: simpan org/agent/apiKey/contract id ke .env, guard getContractVersion, --store terima file argumen.
+3. **Registrasi + submit DoraHacks** — via browser (akun manteljr2): daftar ke hackathon (sudah 1 Des 16:11), lalu submit (link repo + deskripsi + video demo).
+4. **Video demo** — direkam dari HP seperti Tagihan Kilat (lihat demo-script.md). Butuh URL demo publik (mode live) agar bisa direkam dari HP.
+5. **Adopsi (80% nilai!)** — grant ini dinilai dari pengguna nyata yang memakai agen (DID unik + kredit). Tanpa pengguna, peluang top 2 kecil. Rencana: publikasikan demo (Vercel), bagikan ke Facebook + LinkedIn, gabung ke Developer TG @terminal3developer, tandai @terminal3io.
 
 ## Perintah cepat
 ```bash
