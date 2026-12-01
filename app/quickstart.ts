@@ -107,7 +107,7 @@ console.log(`Balance: ${(await t3n.getBalance()).available} base units`);
 // ---------------------------------------------------------------- kontrak
 const WASM_PATH = "../contract/target/wasm32-wasip2/release/agen_tagihan_pribadi.wasm";
 const CONTRACT_TAIL = "tagihan-vault";
-const CONTRACT_VERSION = "0.1.0";
+const CONTRACT_VERSION = "0.1.1";
 const MAP_TAIL = "tagihan";
 
 const tenantId = tenantDid.slice("did:t3n:".length);
@@ -130,6 +130,7 @@ if (process.argv.includes("--register")) {
     contractId = result.contract_id; // numerik — simpan: CONTRACT_ID=<id>
     console.log(`registered ${contractName} as contract id ${contractId} — save it: CONTRACT_ID=${contractId}`);
     await recordEnv("CONTRACT_ID", String(contractId));
+    contractVersion = CONTRACT_VERSION; // invoke steps below must use the just-registered version
   } catch (err) {
     // Aman diulang: versi ini sudah terdaftar, tidak ada yang perlu dilakukan.
     if (!/not higher than current version/i.test(String((err as Error).message))) throw err;
@@ -152,7 +153,10 @@ if (process.argv.includes("--register")) {
 
 // ---------------------------------------------------------------- simpan (sebagai penjual)
 if (process.argv.includes("--store")) {
-  const tagihan = JSON.parse(await readFile("../contract/examples/tagihan.json", "utf8"));
+  const storeIdx = process.argv.indexOf("--store");
+  const storeArg = process.argv[storeIdx + 1];
+  const storeFile = storeArg && !storeArg.startsWith("--") ? storeArg : "../contract/examples/tagihan.json";
+  const tagihan = JSON.parse(await readFile(storeFile, "utf8"));
   const stored = await t3n.executeAndDecode({
     contract_id: contractName,
     contract_version: contractVersion,
@@ -214,8 +218,15 @@ if (process.argv.includes("--summary")) {
 
 // ---------------------------------------------------------------- activity log
 if (process.argv.includes("--log")) {
-  const page = await t3n.getActivityLog({ limit: 20, custom: { vault_op: "check" } });
-  for (const e of page.entries) {
-    console.log(e.caller_type, e.actor, "for", e.on_behalf_of, e.function, e.outcome, e.custom);
+  try {
+    const page = await t3n.getActivityLog({ limit: 20, custom: { vault_op: "check" } });
+    for (const e of page.entries) {
+      console.log(e.caller_type, e.actor, "for", e.on_behalf_of, e.function, e.outcome, e.custom);
+    }
+  } catch (err) {
+    // Documented platform limit: a caller in more than one organisation is
+    // refused — no single scope to read. The log is diagnostic only; the
+    // store/grant/check/summary steps above already proved the flow.
+    console.log(`activity log unavailable: ${String((err as Error).message ?? err)}`);
   }
 }

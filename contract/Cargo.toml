@@ -1,6 +1,6 @@
 [package]
 name = "agen-tagihan-pribadi"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Brankas tagihan pribadi di TEE Terminal 3: penjual menyimpan tagihan, agen hanya boleh bertanya ya/tidak dan ringkasan agregat — tanpa pernah melihat data mentah."
 license = "MIT"

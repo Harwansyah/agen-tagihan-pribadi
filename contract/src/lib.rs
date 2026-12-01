@@ -46,7 +46,7 @@ mod guest {
     fn load_invoices(did_hex: &str) -> Result<Vec<logic::Tagihan>, String> {
         let map = tagihan_map();
         let index_key = logic::index_key(did_hex);
-        let index_bytes = kv_store::get(&map, &index_key)?;
+        let index_bytes = kv_store::get(&map, index_key.as_bytes())?;
         let ids: Vec<String> = match index_bytes {
             Some(bytes) => {
                 serde_json::from_slice(&bytes).map_err(|_| logic::TagihanError::CorruptRecord.to_string())?
@@ -56,7 +56,7 @@ mod guest {
         let mut invoices = Vec::new();
         for id in &ids {
             let key = logic::invoice_key(did_hex, id);
-            if let Some(bytes) = kv_store::get(&map, &key)? {
+            if let Some(bytes) = kv_store::get(&map, key.as_bytes())? {
                 let tagihan: logic::Tagihan = serde_json::from_slice(&bytes)
                     .map_err(|_| logic::TagihanError::CorruptRecord.to_string())?;
                 invoices.push(tagihan);
@@ -68,7 +68,7 @@ mod guest {
     fn save_index(did_hex: &str, ids: &[String]) -> Result<(), String> {
         let map = tagihan_map();
         let bytes = serde_json::to_vec(ids).map_err(|e| e.to_string())?;
-        kv_store::put(&map, &logic::index_key(did_hex), &bytes)?;
+        kv_store::put(&map, logic::index_key(did_hex).as_bytes(), &bytes)?;
         Ok(())
     }
 
@@ -90,7 +90,7 @@ mod guest {
                 return Err(logic::TagihanError::DuplicateId.to_string());
             }
             let bytes = serde_json::to_vec(&tagihan).map_err(|e| e.to_string())?;
-            kv_store::put(&tagihan_map(), &logic::invoice_key(&did_hex, &tagihan.id), &bytes)?;
+            kv_store::put(&tagihan_map(), logic::invoice_key(&did_hex, &tagihan.id).as_bytes(), &bytes)?;
             let mut ids: Vec<String> = invoices.iter().map(|t| t.id.clone()).collect();
             ids.push(tagihan.id.clone());
             save_index(&did_hex, &ids)?;
@@ -146,7 +146,7 @@ mod guest {
             let input: ForgetInput = serde_json::from_slice(&input(&req)?)
                 .map_err(|_| logic::TagihanError::InvalidField("id").to_string())?;
             let map = tagihan_map();
-            let deleted = kv_store::delete(&map, &logic::invoice_key(&did_hex, &input.id))?;
+            let deleted = kv_store::delete(&map, logic::invoice_key(&did_hex, &input.id).as_bytes())?;
             if deleted {
                 let mut invoices = load_invoices(&did_hex)?;
                 invoices.retain(|t| t.id != input.id);
