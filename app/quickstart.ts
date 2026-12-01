@@ -14,7 +14,7 @@
 // Kunci API TIDAK PERNAH ditulis ke file: baca dari environment saja.
 // ORG_DID, AGENT_DID, AGENT_API_KEY, CONTRACT_ID disimpan di .env (git-ignored)
 // setelah pertama kali dibuat — jangan buat ulang.
-import { readFile } from "fs/promises";
+import { readFile, appendFile } from "fs/promises";
 import {
   T3nClient,
   TenantClient,
@@ -67,20 +67,28 @@ await tenant.tenant.me();
 console.log("TenantClient ready.");
 
 // ---------------------------------------------------------------- organisasi
+async function recordEnv(key: string, value: string) {
+  await appendFile(".env", `${key}=${value}\n`);
+}
+
 let orgDid = process.env.ORG_DID;
 if (!orgDid) {
   orgDid = (await t3n.createOrganisation("Agen Tagihan Pribadi")).value;
-  console.log(`Created organisation ${orgDid} — run: export ORG_DID="${orgDid}"`);
+  console.log(`Created organisation ${orgDid}`);
+  await recordEnv("ORG_DID", orgDid);
 }
 
 // ---------------------------------------------------------------- agen
 let agentDid = process.env.AGENT_DID;
+let agentApiKey = process.env.AGENT_API_KEY;
 if (!agentDid) {
   const agent = await t3n.createAgent(orgDid, "Agen Tagihan");
   agentDid = agent.agentDid.value;
+  agentApiKey = agent.apiKey; // shown once — save it now, it cannot be recovered
   console.log(`Created agent ${agentDid}`);
-  console.log(`run: export AGENT_DID="${agentDid}" AGENT_API_KEY="<kunci-agen>"`);
-  console.log("SIMPAN kunci agen sekarang — hanya ditampilkan sekali, tidak bisa dipulihkan.");
+  console.log("Agent apiKey saved to .env (shown once, never printed)");
+  await recordEnv("AGENT_DID", agentDid);
+  await recordEnv("AGENT_API_KEY", agentApiKey);
 }
 
 if (process.argv.includes("--fund-agent")) {
@@ -104,7 +112,12 @@ const MAP_TAIL = "tagihan";
 
 const tenantId = tenantDid.slice("did:t3n:".length);
 const contractName = `z:${tenantId}:${CONTRACT_TAIL}`;
-const contractVersion = await getContractVersion(getNodeUrl(), contractName);
+let contractVersion = CONTRACT_VERSION;
+try {
+  contractVersion = await getContractVersion(getNodeUrl(), contractName);
+} catch {
+  // not registered yet — the --register step below registers it
+}
 
 if (process.argv.includes("--register")) {
   let contractId: number | undefined;
@@ -116,6 +129,7 @@ if (process.argv.includes("--register")) {
     });
     contractId = result.contract_id; // numerik — simpan: CONTRACT_ID=<id>
     console.log(`registered ${contractName} as contract id ${contractId} — save it: CONTRACT_ID=${contractId}`);
+    await recordEnv("CONTRACT_ID", String(contractId));
   } catch (err) {
     // Aman diulang: versi ini sudah terdaftar, tidak ada yang perlu dilakukan.
     if (!/not higher than current version/i.test(String((err as Error).message))) throw err;
@@ -168,7 +182,7 @@ if (process.argv.includes("--grant")) {
 if (process.argv.includes("--check")) {
   const result = await invoke({
     baseUrl: getNodeUrl(),
-    apiKey: process.env.AGENT_API_KEY!, // kunci agen sendiri — jangan pernah T3N_API_KEY
+    apiKey: agentApiKey ?? process.env.AGENT_API_KEY!, // kunci agen sendiri — jangan pernah T3N_API_KEY
     request: {
       contract_id: contractName,
       contract_version: contractVersion,
