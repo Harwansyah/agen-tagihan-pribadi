@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agen Tagihan Pribadi — Demo (Hasil Live) · Terminal 3</title>
+<meta name="description" content="Agen Tagihan Pribadi: asisten tagihan untuk warung & UMKM di brankas TEE Terminal 3. Rekap hasil alur live yang terverifikasi 1 Des 2026.">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  p.sub { color: #94a3b8; margin: 0 0 16px; }
+  .banner { border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: .95rem; background: #052e16; border: 1px solid #166534; color: #bbf7d0; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
+  .stat b { display: block; font-size: 1.25rem; }
+  .stat span { color: #94a3b8; font-size: .85rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #334155; }
+  th { color: #94a3b8; }
+  .ans { font-size: 1rem; line-height: 1.7; }
+  .ans b.ya { color: #4ade80; } .ans b.tidak { color: #f87171; }
+  code { background: #0f172a; padding: 2px 6px; border-radius: 6px; font-size: .85rem; }
+  .foot { color: #64748b; font-size: .8rem; }
+  a { color: #93c5fd; }
+  ol { line-height: 1.7; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧾 Agen Tagihan Pribadi</h1>
+  <p class="sub">Asisten tagihan untuk warung &amp; UMKM — data pelanggan tersimpan di brankas TEE Terminal 3, agen hanya boleh bertanya <b>ya / tidak</b>. Dibangun untuk DoraHacks: Terminal 3 Build+Scale Agent Micro Grant.</p>
+  <div class="banner">● HASIL LIVE TERVERIFIKASI — Alur live di testnet Terminal 3 berhasil 1 Des 2026 (exit 0). Halaman ini adalah rekap statis dari hasil itu; aplikasi interaktif mode live berjalan lewat server Node dan URL live-nya menyusul setelah deploy Vercel.</div>
+
+  <div class="card">
+    <h2>Ringkasan (agregat — tanpa nama &amp; tanpa jumlah per tagihan)</h2>
+    <div class="grid">
+      <div class="stat"><b>2</b><span>tagihan</span></div>
+      <div class="stat"><b>2</b><span>belum lunas</span></div>
+      <div class="stat"><b>Rp 400.000</b><span>total tunggakan</span></div>
+      <div class="stat"><b>0</b><span>lunas</span></div>
+      <div class="stat"><b>Rp 0</b><span>total lunas</span></div>
+      <div class="stat"><b>0</b><span>jatuh tempo</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tagihan yang tersimpan di brankas (alur live 1 Des 2026)</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Pelanggan</th><th>Jumlah</th><th>Jatuh tempo</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>INV-2026-0001</td><td>Warung Bu Siti</td><td>Rp 250.000</td><td>28 Nov 2026</td><td>Belum lunas</td></tr>
+        <tr><td>INV-2026-0002</td><td>Warung Pak Budi</td><td>Rp 150.000</td><td>12 Des 2026</td><td>Belum lunas</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Tanya Agen Tagihan — jawaban 1 Des 2026</h2>
+    <p class="sub">Agen memakai kunci sendiri dan hanya diberi izin fungsi <code>check</code>. Ia tidak pernah melihat nama pelanggan atau jumlah per tagihan — hanya jawaban ya / tidak.</p>
+    <div class="ans">
+      • Ada tagihan yang jatuh tempo? — <b class="tidak">TIDAK</b><br>
+      • Total tunggakan mencapai Rp 300.000? — <b class="ya">YA</b><br>
+      • Jumlah tagihan belum lunas mencapai 2? — <b class="ya">YA</b><br>
+      • Warung Bu Siti punya tunggakan? — <b class="ya">YA</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cara kerja</h2>
+    <ol>
+      <li><b>Simpan</b> — penjual menyimpan tagihan ke map privat di dalam brankas TEE (kontrak <code>tagihan-vault</code>, Rust → WASM).</li>
+      <li><b>Ringkasan</b> — pemilik hanya bisa membaca angka agregat, bukan data per tagihan.</li>
+      <li><b>Tanya agen</b> — agen hanya mendapat jawaban ya / tidak. Data mentah tidak pernah keluar dari brankas.</li>
+    </ol>
+  </div>
+
+  <p class="foot">Bukti teknis: kontrak <code>tagihan-vault</code> v0.1.1 · contract_id 1233 · org <code>did:t3n:153355217a8bc4431a9f94e6ad1b97bb67c2c5e8</code> · agen <code>did:t3n:9240961fec95b5bc90d1142431121a836c168362</code> · map privat <code>z:&lt;tid&gt;:tagihan</code> · cargo test 7/7 lolos · repo: <a href="https://github.com/Harwansyah/agen-tagihan-pribadi">github.com/Harwansyah/agen-tagihan-pribadi</a> · hackathon: <a href="https://dorahacks.io/hackathon/t3-build-scale-grant/detail">DoraHacks — Terminal 3 Build+Scale Agent Micro Grant</a></p>
+</div>
+</body>
+</html>
